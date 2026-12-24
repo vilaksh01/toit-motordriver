@@ -1,0 +1,5 @@
+prefixes:
+  quiic_scmd: ..
+packages:
+  ..:
+    path: ..
