@@ -63,7 +63,7 @@ class Scmd:
   */
   ready -> bool:
     statusByte := reg_.read_u8 STATUS_1_
-    return statusByte & ENUMERATION_BIT_ and statusByte != 0xFF
+    return (statusByte & ENUMERATION_BIT_) != 0 and statusByte != 0xFF
 
   /**
   Whether the motor driver is busy with another task.
@@ -74,7 +74,7 @@ class Scmd:
   */
   busy -> bool:
     statusByte := reg_.read_u8 STATUS_1_
-    return statusByte & (BUSY_BIT_ or REM_READ_BIT_ or REM_WRITE_BIT_) != 0
+    return statusByte & (BUSY_BIT_ | REM_READ_BIT_ | REM_WRITE_BIT_) != 0
 
   enable:
     // enable driver functions for H bridges
@@ -116,7 +116,7 @@ class Scmd:
 
     if motor == 0:
       reg_.write_u8 MOTOR_A_INVERT_ polarity
-    if motor == 1:
+    else if motor == 1:
       reg_.write_u8 MOTOR_B_INVERT_ polarity
     else:
       register := 0
@@ -138,7 +138,7 @@ class Scmd:
       // Clear the motor's bit.
       cleared := old & ~mask
       // Set the bit to the new value. If the polarity is 0, doesn't do anything.
-      new := cleared | mask
+      new := cleared | (polarity << motor)
 
       reg_.write_u8 register new
 
@@ -174,7 +174,7 @@ class Scmd:
     mask := 1 << driver
     old := reg_.read_u8 register
     cleared := old & ~mask
-    new := cleared | mask
+    new := cleared | (bridged << driver)
     reg_.write_u8 register new
 
 
